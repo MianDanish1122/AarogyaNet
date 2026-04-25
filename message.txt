@@ -1,0 +1,102 @@
+╔══════════════════════════════════════════════════════════════════╗         
+  ║                     HN5-KIT — ARCHITECTURE                      ║          
+  ╚══════════════════════════════════════════════════════════════════╝         
+                                                                               
+  ┌─────────────────────── FRONTEND (Vercel) ───────────────────────┐          
+  │                                                                  │         
+  │  /login ──► magic link (Supabase OTP) ──► /auth/callback        │          
+  │                          │                                       │         
+  │                          ▼                                       │
+  │  ┌───────────────────────────────────────────────────────────┐  │          
+  │  │                   /dashboard                              │  │
+  │  │  ┌─────────┐  ┌─────────────────────────────────────┐    │  │           
+  │  │  │ Sidebar │  │           MainCanvas                │    │  │
+  │  │  │         │  │  ┌─────────┐  ┌──────────────────┐  │    │  │           
+  │  │  │ Datasets│  │  │  Map    │  │   ForceGraph     │  │    │  │           
+  │  │  │ Sessions│  │  │(Leaflet/│  │  (react-force-   │  │    │  │           
+  │  │  │ Settings│  │  │ Mapbox) │  │   graph-2d)      │  │    │  │           
+  │  │  └─────────┘  │  ├─────────┤  ├──────────────────┤  │    │  │           
+  │  │               │  │TableView│  │  TimelineView    │  │    │  │           
+  │  │               │  └─────────┘  └──────────────────┘  │    │  │           
+  │  │               └─────────────────────────────────────┘    │  │           
+  │  │  ┌───────────────────────┐  ┌────────────────────────┐   │  │           
+  │  │  │      ChatPanel        │  │     TraceViewer        │   │  │           
+  │  │  │  (SSE streaming chat) │  │  (tool calls/latency)  │   │  │           
+  │  │  └───────────────────────┘  └────────────────────────┘   │  │           
+  │  └───────────────────────────────────────────────────────────┘  │          
+  │                                                                  │         
+  │  [VoiceCopilot] — off by default, lazy-loaded on demand         │
+  └──────────────────────────────┬───────────────────────────────────┘         
+                                 │ SSE / REST               
+  ┌──────────────────────────────▼───────────────────────────────────┐         
+  │                      API ROUTES (Node.js)                        │
+  │                                                                  │         
+  │  /api/agent   ◄── POST {sessionId, prompt, mode}                │
+  │       │              rate limit (30/60s) + requireUser()        │          
+  │       │              maxDuration=300s                           │          
+  │       │                                                          │         
+  │       ▼                                                          │         
+  │  ┌─────────────────────────────────────────────────────────┐    │
+  │  │              runAgent / runMultiAgent                   │    │          
+  │  │                                                         │    │          
+  │  │  single: prompt ──► OpenAI tool-loop ──► answer        │    │
+  │  │                                                         │    │          
+  │  │  multi:  Role A (extractor)                            │    │
+  │  │            └──► Role B (classifier)                    │    │           
+  │  │                   └──► Role C (summarizer)             │    │
+  │  │          cycle detection + Zod validation per hop      │    │           
+  │  └──────────────────────────┬──────────────────────────────┘    │          
+  │                             │ tool calls                         │         
+  │              ┌──────────────┼──────────────┐                    │          
+  │              ▼              ▼              ▼                    │
+  │         searchKB         runSQL        fetchURL                 │          
+  │        (pgvector)    (readonly DB)   (SSRF-safe)               │           
+  │                                                                  │         
+  │  /api/ingest  ◄── POST {storagePath, sessionId}                 │          
+  │       │             rate limit (5/60s) + requireUser()          │          
+  │       ▼                                                          │         
+  │  ┌──────────────────────────────────────────────────────────┐   │          
+  │  │                  Ingest Pipeline                         │   │          
+  │  │                                                          │   │          
+  │  │  Supabase Storage ──► Loader ──► Chunker ──► Embedder   │   │
+  │  │                         │                      │         │   │          
+  │  │                  JSON/JSONL/URL        text-embedding-   │   │
+  │  │                                        3-small (batched) │   │          
+  │  │                                        cost guard        │   │          
+  │  └──────────────────────────────────────────────────────────┘   │          
+  │                                                                  │         
+  │  /api/traces  ◄── GET ?sessionId=...                            │ 
+  │  /api/cron/cleanup  ◄── Bearer CRON_SECRET                      │          
+  └──────────────────────────────┬───────────────────────────────────┘
+                                 │                                             
+  ┌──────────────────────────────▼───────────────────────────────────┐
+  │                      SUPABASE (Postgres)                         │         
+  │                                                                  │
+  │  ╔═══════════╗  ╔═══════════╗  ╔═════════════╗  ╔════════════╗  │          
+  │  ║ sessions  ║  ║ documents ║  ║ ingest_jobs ║  ║agent_traces║  │
+  │  ║  (uuid)   ║  ║ VECTOR    ║  ║  status     ║  ║events_jsonb║  │          
+  │  ║           ║  ║ (1536)    ║  ║  resumable  ║  ║            ║  │          
+  │  ╚═══════════╝  ╚═══════════╝  ╚═════════════╝  ╚════════════╝  │          
+  │       RLS on all 4 tables — users see only their own data       │          
+  │       agent_readonly role — SELECT only, no INSERT/UPDATE       │          
+  │       pg_cron cleanup — deletes demo data daily at 3am          │          
+  │                                                                  │         
+  │  Storage bucket: "ingest" (private, signed upload URLs)         │          
+  └──────────────────────────────────────────────────────────────────┘         
+                                                                               
+  ┌──────────── VOICE STACK (off by default) ────────────────────────┐
+  │  opensock (OpenAI Realtime) / deepgram / fishaudio              │          
+  │  twilio-bridge stub — activate if challenge needs phone calls    │
+  └──────────────────────────────────────────────────────────────────┘         
+                                                                               
+  ---                                                                          
+  In plain English for your team:                                              
+                                                                               
+  ▎ We have a full working app. Backend: Node.js API that runs OpenAI agents 
+  ▎ (single or multi-step), ingests any file format (CSV, PDF, Excel, JSON),   
+  ▎ stores everything in Postgres with vector search. Frontend: Next.js 
+  ▎ dashboard with map, graph, table, timeline, and a chat interface that      
+  ▎ streams responses in real time. Auth, rate limiting, resumable uploads — 
+  ▎ all done. We plug in the Databricks hospital dataset, write 3 prompts
+  ▎ (extractor → classifier → summarizer), and we're building the actual
+  ▎ product.

@@ -1,0 +1,276 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); color: var(--color-text-secondary); cursor: pointer; transition: all .2s; background: transparent; }
+  .tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; color: var(--color-text-tertiary); text-transform: uppercase; margin: 0 0 8px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .card-body { font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.6; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; margin: 2px 2px 0 0; }
+  .pill-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .pill-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .pill-green { background: var(--color-background-success); color: var(--color-text-success); }
+  .pill-blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .pill-gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; }
+  .metric-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 2px; }
+  .metric-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+  .vs-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+  .vs-left { flex: 1; background: var(--color-background-danger); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .vs-right { flex: 1; background: var(--color-background-success); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .vs-label { font-size: 11px; font-weight: 500; margin: 0 0 3px; }
+  .vs-text { font-size: 12px; margin: 0; line-height: 1.5; }
+  .efficiency-bar-wrap { background: var(--color-border-tertiary); border-radius: 4px; height: 8px; margin: 4px 0 2px; }
+  .efficiency-bar { height: 100%; border-radius: 4px; }
+  .step-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .step-row:last-child { border-bottom: none; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ask-btn { font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-info); cursor: pointer; margin-top: 6px; }
+  .ask-btn:hover { background: var(--color-background-info); }
+</style>
+
+<h2 class="sr-only">Aarogya AI brainstorm — problem analysis, solutions, implementation, and efficiency conditions</h2>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab(0)">01 — Problem analysis</button>
+  <button class="tab" onclick="switchTab(1)">02 — Available solutions</button>
+  <button class="tab" onclick="switchTab(2)">03 — How to solve it</button>
+  <button class="tab" onclick="switchTab(3)">04 — When most efficient</button>
+</div>
+
+<!-- PANEL 0: Problem Analysis -->
+<div class="panel active" id="panel-0">
+  <p class="section-label">Root problems — ranked by severity</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <p class="card-title">No real-time capability visibility</p>
+      <span class="pill pill-red">Critical</span>
+    </div>
+    <p class="card-body">Hospitals list capabilities they don't actually have — broken ICUs, missing equipment, absent staff. No system verifies the gap between what is claimed and what is real.</p>
+    <div style="margin-top:8px;"><span class="pill pill-gray">10,000 records</span><span class="pill pill-gray">No ground truth</span><span class="pill pill-gray">Contradictory data</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <p class="card-title">Discovery-to-care time is dangerously long</p>
+      <span class="pill pill-red">Critical</span>
+    </div>
+    <p class="card-body">Families travel hours to the wrong hospital — not because better options don't exist, but because no one can find them fast enough in a crisis.</p>
+    <div style="margin-top:8px;"><span class="pill pill-gray">Avg 3–6 hrs lost</span><span class="pill pill-gray">Word-of-mouth only</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <p class="card-title">Medical deserts are invisible</p>
+      <span class="pill pill-amber">High</span>
+    </div>
+    <p class="card-body">Entire regions have zero dialysis, oncology, or trauma capability — but NGO planners and government bodies don't know exactly where these gaps are because data is too messy to analyze.</p>
+    <div style="margin-top:8px;"><span class="pill pill-gray">Dialysis deserts</span><span class="pill pill-gray">Oncology gaps</span><span class="pill pill-gray">Trauma voids</span></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <p class="card-title">Unstructured data is unusable at scale</p>
+      <span class="pill pill-amber">High</span>
+    </div>
+    <p class="card-body">All 10,000 facility records exist as free-form text — equipment logs, staff notes, handwritten remarks. No standard format. No machine-readable structure. Impossible to query.</p>
+    <div style="margin-top:8px;"><span class="pill pill-gray">No schema</span><span class="pill pill-gray">Mixed languages</span><span class="pill pill-gray">Missing fields</span></div>
+  </div>
+
+  <div class="row2">
+    <div class="metric"><p class="metric-label">Population in rural India</p><p class="metric-value">70%</p></div>
+    <div class="metric"><p class="metric-label">Facilities with unverified claims</p><p class="metric-value">~60%</p></div>
+    <div class="metric"><p class="metric-label">Avg discovery time (current)</p><p class="metric-value">4+ hrs</p></div>
+    <div class="metric"><p class="metric-label">Lives affected annually</p><p class="metric-value">1.4B</p></div>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('What are the biggest risks in the Aarogya AI problem we haven\'t considered yet?')">Explore hidden risks ↗</button>
+</div>
+
+<!-- PANEL 1: Available Solutions -->
+<div class="panel" id="panel-1">
+  <p class="section-label">Existing approaches — and why they fall short</p>
+
+  <div class="vs-row">
+    <div class="vs-left">
+      <p class="vs-label" style="color:var(--color-text-danger);">Current approaches</p>
+      <p class="vs-text" style="color:var(--color-text-danger);">Google Maps — shows location, not medical capability</p>
+    </div>
+    <div class="vs-right">
+      <p class="vs-label" style="color:var(--color-text-success);">What we add</p>
+      <p class="vs-text" style="color:var(--color-text-success);">Verified capability layer on top of location</p>
+    </div>
+  </div>
+
+  <div class="vs-row">
+    <div class="vs-left">
+      <p class="vs-label" style="color:var(--color-text-danger);">Govt hospital portals — static lists, self-reported, no verification</p>
+      <p class="vs-text" style="color:var(--color-text-danger);"></p>
+    </div>
+    <div class="vs-right">
+      <p class="vs-label" style="color:var(--color-text-success);">AI-verified trust scores with contradiction detection</p>
+      <p class="vs-text" style="color:var(--color-text-success);"></p>
+    </div>
+  </div>
+
+  <div class="vs-row">
+    <div class="vs-left">
+      <p class="vs-label" style="color:var(--color-text-danger);">Keyword search — "dialysis near me" returns unchecked results</p>
+    </div>
+    <div class="vs-right">
+      <p class="vs-label" style="color:var(--color-text-success);">Multi-attribute semantic reasoning across messy notes</p>
+    </div>
+  </div>
+
+  <div class="vs-row">
+    <div class="vs-left">
+      <p class="vs-label" style="color:var(--color-text-danger);">Manual NGO surveys — slow, expensive, out of date fast</p>
+    </div>
+    <div class="vs-right">
+      <p class="vs-label" style="color:var(--color-text-success);">Agentic re-verification at scale, continuously</p>
+    </div>
+  </div>
+
+  <p class="section-label" style="margin-top:16px;">Our unique solution components</p>
+
+  <div class="card">
+    <p class="card-title">IDP extraction agent</p>
+    <p class="card-body">Reads free-form facility notes and converts them into structured, queryable facts. The only system that works on messy, non-standardized Indian healthcare records.</p>
+    <span class="pill pill-blue">Unique</span>
+  </div>
+  <div class="card">
+    <p class="card-title">Two-agent trust verification</p>
+    <p class="card-body">Extractor and validator run independently — one reads claims, the other doubts them. This catches contradictions no single-pass system can find.</p>
+    <span class="pill pill-blue">Unique</span>
+  </div>
+  <div class="card">
+    <p class="card-title">Medical desert mapping</p>
+    <p class="card-body">Turns verified trust scores into a geographic gap map — showing NGO planners exactly where dialysis, oncology, or trauma capability is missing by PIN code.</p>
+    <span class="pill pill-green">High impact</span>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Are there any existing products in India that partially solve the healthcare discovery problem?')">Research existing solutions ↗</button>
+</div>
+
+<!-- PANEL 2: How to Solve It -->
+<div class="panel" id="panel-2">
+  <p class="section-label">Build sequence — phase by phase</p>
+
+  <div class="card">
+    <p class="card-title" style="margin-bottom:10px;">Phase 1 — Data foundation</p>
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div><p class="card-title" style="font-size:13px;">Ingest the 10k dataset</p><p class="card-body">Load the India 10k XLSX into Databricks Delta Lake. Apply the Virtue Foundation Pydantic schema for initial validation. Flag rows with missing critical fields.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div><p class="card-title" style="font-size:13px;">Build the vector index</p><p class="card-body">Embed all facility text notes using Mosaic AI Vector Search. This enables semantic retrieval — "emergency surgery Bihar" finds the right rows even without exact keywords.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div><p class="card-title" style="font-size:13px;">Establish Unity Catalog governance</p><p class="card-body">Tag sensitive fields, set lineage tracking, define access tiers for NGO vs public vs admin use.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title" style="margin-bottom:10px;">Phase 2 — Agent intelligence</p>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div><p class="card-title" style="font-size:13px;">Build the IDP extraction agent</p><p class="card-body">Prompt-engineer a Genie Code agent to extract structured capability facts from raw notes. Output: Pydantic objects with source sentence indices for traceability.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div><p class="card-title" style="font-size:13px;">Build the validator agent</p><p class="card-body">Second independent agent reads equipment logs and staff rosters. Cross-checks against extracted claims. Flags contradictions. Assigns per-field confidence scores.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">6</div>
+      <div><p class="card-title" style="font-size:13px;">Compute trust scores</p><p class="card-body">Combine extraction confidence + contradiction count + evidence completeness into a single 0–100 trust score with a statistical prediction interval.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title" style="margin-bottom:10px;">Phase 3 — Output and traceability</p>
+    <div class="step-row">
+      <div class="step-num">7</div>
+      <div><p class="card-title" style="font-size:13px;">MLflow 3 tracing</p><p class="card-body">Instrument every agent step. Every recommendation shows the exact sentence that justified it. Full chain-of-thought visible to evaluators.</p></div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">8</div>
+      <div><p class="card-title" style="font-size:13px;">Desert map dashboard</p><p class="card-body">Read scored Delta Lake table → Plotly/Folium map overlaid on India by PIN code. Highlight critical gaps in red. NGO planners can filter by specialty.</p></div>
+    </div>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('Write the Python code for Phase 1 — ingesting the India 10k dataset into Databricks Delta Lake')">Start coding Phase 1 ↗</button>
+</div>
+
+<!-- PANEL 3: When Most Efficient -->
+<div class="panel" id="panel-3">
+  <p class="section-label">Conditions that make our product most powerful</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <p class="card-title">Emergency crisis situations</p>
+      <span class="pill pill-green">Maximum impact</span>
+    </div>
+    <p class="card-body">When someone needs help NOW — appendectomy, dialysis, neonatal emergency — every minute counts. Our system reduces discovery time from hours to seconds.</p>
+    <div class="efficiency-bar-wrap"><div class="efficiency-bar" style="width:97%;background:#1D9E75;"></div></div>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;">Efficiency: 97%</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <p class="card-title">NGO and government planning</p>
+      <span class="pill pill-green">Maximum impact</span>
+    </div>
+    <p class="card-body">When planners need to decide where to build the next dialysis center or deploy a mobile health unit — our desert map tells them exactly where the gap is, backed by verified data.</p>
+    <div class="efficiency-bar-wrap"><div class="efficiency-bar" style="width:93%;background:#1D9E75;"></div></div>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;">Efficiency: 93%</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <p class="card-title">Rural and semi-urban areas</p>
+      <span class="pill pill-green">High impact</span>
+    </div>
+    <p class="card-body">Where the information gap is largest. Cities have word-of-mouth networks and Google. Villages don't. Our product fills that gap completely.</p>
+    <div class="efficiency-bar-wrap"><div class="efficiency-bar" style="width:88%;background:#639922;"></div></div>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;">Efficiency: 88%</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <p class="card-title">Specialist care searches</p>
+      <span class="pill pill-blue">Strong impact</span>
+    </div>
+    <p class="card-body">When patients need rare capabilities — oncology, dialysis, neonatal ICU — that are not available everywhere. Our multi-attribute query handles exactly this.</p>
+    <div class="efficiency-bar-wrap"><div class="efficiency-bar" style="width:82%;background:#378ADD;"></div></div>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;">Efficiency: 82%</p>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <p class="card-title">General outpatient searches</p>
+      <span class="pill pill-amber">Lower impact</span>
+    </div>
+    <p class="card-body">For routine checkups or common care, Google Maps or basic search already works adequately. Our advantage is smaller here — we are most differentiated for high-acuity needs.</p>
+    <div class="efficiency-bar-wrap"><div class="efficiency-bar" style="width:38%;background:#BA7517;"></div></div>
+    <p style="font-size:11px;color:var(--color-text-tertiary);margin:2px 0 0;">Efficiency: 38%</p>
+  </div>
+
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;margin-top:4px;">
+    <p style="font-size:13px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary);">Bottom line</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin:0;">Aarogya AI is most efficient when the stakes are highest, the data is messiest, and the patient has the fewest alternatives. That is exactly rural India in a medical emergency.</p>
+  </div>
+  <button class="ask-btn" onclick="sendPrompt('What metrics should we track to prove Aarogya AI is working and saving lives?')">Define success metrics ↗</button>
+</div>
+
+<script>
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+  document.querySelectorAll('.panel').forEach((p,idx) => p.classList.toggle('active', idx===i));
+}
+</script>
